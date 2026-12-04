@@ -1,4 +1,6 @@
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,27 +14,50 @@ import 'ia/gemini_modelo_agente.dart';
 import 'ia/modelo_simulado.dart';
 
 /// Modo del agente:
-///   flutter run                                   → simulado (sin internet)
-///   flutter run --dart-define=AGENTE=gemini       → Gemini con Firebase AI Logic
-const modo = String.fromEnvironment('AGENTE', defaultValue: 'simulado');
+/// flutter run                                   -> simulado
+/// flutter run --dart-define=AGENTE=gemini       -> Gemini
 
-/// Revisa en la documentación de Firebase AI Logic qué modelos están
-/// disponibles y cámbialo sin tocar el código: --dart-define=GEMINI_MODEL=...
-const nombreModelo = String.fromEnvironment('GEMINI_MODEL', defaultValue: 'gemini-3.8-flash');
+const modo = String.fromEnvironment(
+  'AGENTE',
+  defaultValue: 'simulado',
+);
+
+/// Modelo de Gemini Flash-Lite
+const nombreModelo = String.fromEnvironment(
+  'GEMINI_MODEL',
+  defaultValue: 'gemini-3.5-flash-lite',
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final ModeloAgente modelo;
+
   if (modo == 'gemini') {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    modelo = GeminiModeloAgente(nombreModelo: nombreModelo);
+    // Inicializar Firebase
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+
+    // Activar Firebase App Check para Chrome
+    await FirebaseAppCheck.instance.activate(
+      providerWeb: ReCaptchaEnterpriseProvider('6LdpdD4uAAAAAH2F8dRWsgtKKMLrvrNlzazbOLz0'),
+    );
+
+    // Inicializar el agente Gemini
+    modelo = GeminiModeloAgente(
+      nombreModelo: nombreModelo,
+    );
   } else {
     modelo = ModeloSimulado();
   }
 
-  final repositorio = RepositorioMemoria(tareasDeEjemplo(soloFecha(DateTime.now())));
+  // Repositorio de tareas
+  final repositorio = RepositorioMemoria(
+    tareasDeEjemplo(soloFecha(DateTime.now())),
+  );
 
+  // Iniciar aplicación
   runApp(
     ProviderScope(
       overrides: [

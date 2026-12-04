@@ -14,6 +14,7 @@ dependencies:
   # Gemini a través de Firebase AI Logic: la credencial queda en el servidor,
   # nunca dentro de la app.
   firebase_ai: ^5.0.0
+  firebase_app_check: ^0.5.2
 
 dev_dependencies:
   flutter_test:
